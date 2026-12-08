@@ -65,7 +65,7 @@ public static class MetadataReferenceFacade
 
     public static References NetStandard21 =>
 #if NETFRAMEWORK
-        NuGetMetadataFactory.Create("NETStandard.Library.Ref", "2.1.0", "netstandard2.1");
+        NuGetMetadataFactory.Create("NETStandard.Library.Ref", "2.1.0");
 #else
         [];
 #endif
@@ -146,8 +146,7 @@ public static class MetadataReferenceFacade
 #if NETFRAMEWORK
         FrameworkMetadataReference.SystemServiceModel;
 #else
-        NuGetMetadataReference.SystemPrivateServiceModel()
-            .Concat(NuGetMetadataReference.SystemServiceModelPrimitives());
+        NuGetMetadataReference.SystemServiceModelPrimitives();
 #endif
 
     public static References SystemNetHttp =>

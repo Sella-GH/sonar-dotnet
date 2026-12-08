@@ -19,6 +19,7 @@ using System.Globalization;
 using NuGet.Common;
 using NuGet.Configuration;
 using NuGet.Packaging;
+using NuGet.Packaging.Core;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
@@ -27,19 +28,17 @@ namespace SonarAnalyzer.TestFramework.MetadataReferences;
 
 internal static partial class NuGetMetadataFactory
 {
-    private const string PackageVersionPrefix = "Sonar.";
+    private const string PackageVersionPrefix = "Sonar2.";
 
     private sealed class Package
     {
-        private readonly string runtime;
         private readonly string version;
 
         public string Id { get; }
 
-        public Package(string id, string version, string runtime)
+        public Package(string id, string version)
         {
             Id = id;
-            this.runtime = runtime;
             this.version = version == TestConstants.NuGetLatestVersion
                 ? LatestVersion().Result
                 : version;
@@ -48,7 +47,7 @@ internal static partial class NuGetMetadataFactory
         public string EnsureInstalled()
         {
             // Check to see if the specific package is already installed
-            var packageDir = Path.GetFullPath(Path.Combine(PackagesFolder, Id, PackageVersionPrefix + version, runtime is null ? string.Empty : $@"runtimes\{runtime}\"));
+            var packageDir = Path.GetFullPath(Path.Combine(PackagesFolder, Id, PackageVersionPrefix + version));
             if (!Directory.Exists(packageDir))
             {
                 LogMessage($"Package not found at {packageDir}, will attempt to download and install.");
@@ -64,7 +63,10 @@ internal static partial class NuGetMetadataFactory
             using var packageStream = new MemoryStream();
             await resource.CopyNupkgToStreamAsync(Id, new NuGetVersion(version), packageStream, new SourceCacheContext(), NullLogger.Instance, default).ConfigureAwait(false);
             using var packageReader = new PackageArchiveReader(packageStream);
-            var dllFiles = packageReader.GetFiles().Where(x => x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToArray();
+            // Keep "_._" placeholders: ref/<tfm>/_._ means "no compile assets" and must win over lib/<tfm>/*.dll.
+            var dllFiles = packageReader.GetFiles()
+                .Where(x => x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || x.EndsWith(PackagingCoreConstants.ForwardSlashEmptyFolder, StringComparison.Ordinal))
+                .ToArray();
             if (dllFiles.Any())
             {
                 foreach (var dllFile in dllFiles)
@@ -74,7 +76,7 @@ internal static partial class NuGetMetadataFactory
             }
             else
             {
-                throw new InvalidOperationException($"Test setup error: required dlls files are missing in the downloaded package. Package: {Id} Runtime: {runtime}");
+                throw new InvalidOperationException($"Test setup error: required dlls files are missing in the downloaded package. Package: {Id}");
             }
         }
 
