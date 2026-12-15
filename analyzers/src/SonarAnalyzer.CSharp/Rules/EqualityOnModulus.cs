@@ -29,7 +29,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private const string LongLengthName = nameof(Array.LongLength);
         private const string ListCapacityName = nameof(List<object>.Capacity);
 
-        private static readonly string[] CollectionSizePropertyOrMethodNames = { CountName, LongCountName, LengthName, LongLengthName, ListCapacityName };
+        private static readonly string[] CollectionSizePropertyOrMethodNames = [CountName, LongCountName, LengthName, LongLengthName, ListCapacityName];
 
         private static readonly CSharpExpressionNumericConverter ExpressionNumericConverter = new();
 
@@ -45,7 +45,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var equalsExpression = (BinaryExpressionSyntax)c.Node;
 
             if ((CheckExpression(equalsExpression.Left, equalsExpression.Right, c.Model)
-                ?? CheckExpression(equalsExpression.Right, equalsExpression.Left, c.Model)) is { } constantValue)
+                    ?? CheckExpression(equalsExpression.Right, equalsExpression.Left, c.Model)) is { } constantValue)
             {
                 c.ReportIssue(Rule, equalsExpression, constantValue < 0 ? "negative" : "positive");
             }
@@ -71,8 +71,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var leftExpression = binaryExpression.Left;
             var leftExpressionStringForm = leftExpression.ToString();
             return CollectionSizePropertyOrMethodNames.Any(x => leftExpressionStringForm.Contains(x))
-                   && semantic.GetSymbolInfo(leftExpression).Symbol is { } symbol
-                   && IsCollectionSize(symbol);
+                && semantic.GetSymbolInfo(leftExpression).Symbol is { } symbol
+                && IsCollectionSize(symbol);
         }
 
         private static bool IsCollectionSize(ISymbol symbol) =>
