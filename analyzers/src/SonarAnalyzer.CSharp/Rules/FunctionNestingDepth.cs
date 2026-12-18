@@ -24,20 +24,20 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarParametrizedAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var walker = new NestingDepthWalker(Maximum, token => c.ReportIssue(rule, token, Maximum.ToString()));
-                walker.SafeVisit(c.Node);
-            },
-            SyntaxKind.MethodDeclaration,
-            SyntaxKind.OperatorDeclaration,
-            SyntaxKind.ConstructorDeclaration,
-            SyntaxKind.DestructorDeclaration,
-            SyntaxKind.GetAccessorDeclaration,
-            SyntaxKind.SetAccessorDeclaration,
-            SyntaxKindEx.InitAccessorDeclaration,
-            SyntaxKind.AddAccessorDeclaration,
-            SyntaxKind.RemoveAccessorDeclaration,
-            SyntaxKind.GlobalStatement);
+                {
+                    var walker = new NestingDepthWalker(Maximum, token => c.ReportIssue(rule, token, Maximum.ToString()));
+                    walker.SafeVisit(c.Node);
+                },
+                SyntaxKind.MethodDeclaration,
+                SyntaxKind.OperatorDeclaration,
+                SyntaxKind.ConstructorDeclaration,
+                SyntaxKind.DestructorDeclaration,
+                SyntaxKind.GetAccessorDeclaration,
+                SyntaxKind.SetAccessorDeclaration,
+                SyntaxKindEx.InitAccessorDeclaration,
+                SyntaxKind.AddAccessorDeclaration,
+                SyntaxKind.RemoveAccessorDeclaration,
+                SyntaxKind.GlobalStatement);
 
         private sealed class NestingDepthWalker : SafeCSharpSyntaxWalker
         {
@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             public override void VisitIfStatement(IfStatementSyntax node)
             {
-                var isPartOfChainedElseIfClause = node.Parent != null && node.Parent.IsKind(SyntaxKind.ElseClause);
+                var isPartOfChainedElseIfClause = node.Parent is not null && node.Parent.IsKind(SyntaxKind.ElseClause);
                 if (isPartOfChainedElseIfClause)
                 {
                     base.VisitIfStatement(node);

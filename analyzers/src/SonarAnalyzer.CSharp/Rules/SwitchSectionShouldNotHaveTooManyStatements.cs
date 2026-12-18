@@ -34,8 +34,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var switchSection = (SwitchSectionSyntax)c.Node;
 
-                    if (switchSection.IsMissing ||
-                        switchSection.Labels.Count <= 0)
+                    if (switchSection.IsMissing
+                        || switchSection.Labels.Count <= 0)
                     {
                         return;
                     }
@@ -52,6 +52,6 @@ namespace SonarAnalyzer.CSharp.Rules
         private IEnumerable<StatementSyntax> GetSubStatements(StatementSyntax statement) =>
             statement.DescendantNodesAndSelf()
                 .OfType<StatementSyntax>()
-                .Where(s => !(s is BlockSyntax));
+                .Where(x => !(x is BlockSyntax));
     }
 }

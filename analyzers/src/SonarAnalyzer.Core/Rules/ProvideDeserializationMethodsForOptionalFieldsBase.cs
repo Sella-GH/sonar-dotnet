@@ -25,9 +25,10 @@ namespace SonarAnalyzer.Core.Rules
         private const string OnDeserializedMethodMissing = "Add the missing 'OnDeserializedAttribute' event handler.";
         private const string OnDeserializingMethodMissing = "Add the missing 'OnDeserializingAttribute' event handler.";
 
-        private static readonly ImmutableArray<KnownType> AttributesToFind = ImmutableArray.Create(KnownType.System_Runtime_Serialization_OptionalFieldAttribute,
-                                                                                                   KnownType.System_Runtime_Serialization_OnDeserializingAttribute,
-                                                                                                   KnownType.System_Runtime_Serialization_OnDeserializedAttribute);
+        private static readonly ImmutableArray<KnownType> AttributesToFind = ImmutableArray.Create(
+            KnownType.System_Runtime_Serialization_OptionalFieldAttribute,
+            KnownType.System_Runtime_Serialization_OnDeserializingAttribute,
+            KnownType.System_Runtime_Serialization_OnDeserializedAttribute);
 
         private readonly DiagnosticDescriptor rule;
 
@@ -68,12 +69,12 @@ namespace SonarAnalyzer.Core.Rules
 
         private static string GetErrorMessage(IReadOnlyCollection<AttributeData> attributes)
         {
-            var hasOptionalFieldAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OptionalFieldAttribute));
-            var hasOnDeserializingAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializingAttribute));
-            var hasOnDeserializedAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializedAttribute));
+            var hasOptionalFieldAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OptionalFieldAttribute));
+            var hasOnDeserializingAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializingAttribute));
+            var hasOnDeserializedAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializedAttribute));
 
             if (!hasOptionalFieldAttribute || (hasOnDeserializingAttribute && hasOnDeserializedAttribute))
             {
